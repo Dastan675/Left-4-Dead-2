@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEFT 4 DEAD 2 — Моя любимая игра</title>
+
+<style>
+/* ===========================================================
+   ШРИФТЫ
+   =========================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Creepster&family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+/* ===========================================================
+   ПЕРЕМЕННЫЕ — палитра "заражённый апокалипсис"
+   =========================================================== */
+:root{
+  --black:        #07090a;
+  --black-deep:   #020302;
+  --gray-dark:    #1a1d1c;
+  --gray-mid:     #3a3f3c;
+  --gray-light:   #8a918c;
+  --infection:    #4fae3a;   /* ядовито-зелёный */
+  --infection-dk: #1f4a16;
+  --blood:        #8c1010;
+  --blood-bright: #d4151a;
+  --bone:         #d8d6c8;
+  --font-scream:  'Creepster', cursive;
+  --font-body:    'Oswald', sans-serif;
+  --font-mono:    'Share Tech Mono', monospace;
+}
+
+/* ===========================================================
+   СБРОС / БАЗА
+   =========================================================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--black);
+  color:var(--bone);
+  font-family:var(--font-body);
+  line-height:1.6;
+  overflow-x:hidden;
+  /* фоновая текстура "грязи/тумана" */
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(79,174,58,0.07), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(140,16,16,0.08), transparent 50%);
+}
+
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+
+h1,h2,h3{font-family:var(--font-scream);letter-spacing:1px;}
+
+.container{
+  max-width:1180px;
+  margin:0 auto;
+  padding:0 24px;
+}
+
+/* лёгкий зернистый шум поверх всего сайта для атмосферы плёнки/заражения */
+.noise-overlay{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9999;
+  opacity:0.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+
+/* ===========================================================
+   ШАПКА / НАВИГАЦИЯ
+   =========================================================== */
+.site-header{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:1000;
+  background:rgba(7,9,10,0.85);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--infection-dk);
+}
+
+.nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 24px;
+}
+
+.logo{
+  font-family:var(--font-scream);
+  font-size:24px;
+  color:var(--infection);
+  text-shadow:0 0 8px rgba(79,174,58,0.6);
+  letter-spacing:2px;
+}
+.logo span{color:var(--blood-bright);}
+
+.nav-links{
+  display:flex;
+  gap:28px;
+}
+.nav-links a{
+  font-family:var(--font-mono);
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--gray-light);
+  position:relative;
+  padding:4px 0;
+  transition:color .25s ease;
+}
+.nav-links a::after{
+  content:'';
+  position:absolute;
+  left:0;bottom:0;
+  width:0;height:1px;
+  background:var(--blood-bright);
+  transition:width .25s ease;
+}
+.nav-links a:hover{color:var(--bone);}
+.nav-links a:hover::after{width:100%;}
+
+.burger{
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  cursor:pointer;
+  background:none;
+  border:none;
+}
+.burger span{
+  width:26px;height:2px;
+  background:var(--infection);
+}
+
+/* ===========================================================
+   HERO
+   =========================================================== */
+.hero{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  position:relative;
+  padding:120px 20px 60px;
+  background:
+    linear-gradient(180deg, rgba(7,9,10,0.4) 0%, rgba(7,9,10,0.95) 85%),
+    repeating-linear-gradient(135deg, rgba(79,174,58,0.04) 0 2px, transparent 2px 40px);
+  border-bottom:1px solid var(--infection-dk);
+  overflow:hidden;
+}
+
+/* туман, ползущий по сцене */
+.fog{
+  position:absolute;
+  bottom:-20%;
+  left:-10%;
+  width:130%;
+  height:60%;
+  background:radial-gradient(ellipse at center, rgba(79,174,58,0.12), transparent 65%);
+  filter:blur(20px);
+  animation:fogDrift 14s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes fogDrift{
+  from{transform:translateX(-3%) translateY(0);}
+  to{transform:translateX(3%) translateY(-2%);}
+}
+
+.hero-content{
+  position:relative;
+  z-index:2;
+  max-width:820px;
+}
+
+.hero-eyebrow{
+  font-family:var(--font-mono);
+  color:var(--blood-bright);
+  letter-spacing:4px;
+  font-size:13px;
+  text-transform:uppercase;
+  margin-bottom:18px;
+  opacity:.85;
+}
+
+.hero h1{
+  font-size:clamp(48px, 9vw, 110px);
+  color:var(--bone);
+  line-height:0.95;
+  text-shadow:
+    0 0 12px rgba(79,174,58,0.55),
+    3px 3px 0 rgba(140,16,16,0.55);
+  position:relative;
+}
+
+/* glitch-эффект на заголовке */
+.glitch{
+  position:relative;
+  display:inline-block;
+}
+.glitch::before,
+.glitch::after{
+  content:attr(data-text);
+  position:absolute;
+  top:0;left:0;
+  width:100%;
+  overflow:hidden;
+  color:var(--bone);
+}
+.glitch::before{
+  left:2px;
+  text-shadow:-2px 0 var(--blood-bright);
+  animation:glitchTop 3.5s infinite linear alternate-reverse;
+}
+.glitch::after{
+  left:-2px;
+  text-shadow:-2px 0 var(--infection);
+  animation:glitchBottom 2.7s infinite linear alternate-reverse;
+}
+@keyframes glitchTop{
+  0%{clip-path:inset(0 0 85% 0);}
+  20%{clip-path:inset(10% 0 60% 0);}
+  40%{clip-path:inset(40% 0 30% 0);}
+  60%{clip-path:inset(70% 0 5% 0);}
+  80%{clip-path:inset(20% 0 50% 0);}
+  100%{clip-path:inset(0 0 90% 0);}
+}
+@keyframes glitchBottom{
+  0%{clip-path:inset(80% 0 0 0);}
+  20%{clip-path:inset(50% 0 20% 0);}
+  40%{clip-path:inset(20% 0 60% 0);}
+  60%{clip-path:inset(5% 0 80% 0);}
+  80%{clip-path:inset(60% 0 10% 0);}
+  100%{clip-path:inset(85% 0 0 0);}
+}
+
+.hero p.tagline{
+  font-family:var(--font-mono);
+  font-size:clamp(14px,2vw,18px);
+  color:var(--gray-light);
+  margin:26px auto 40px;
+  max-width:560px;
+}
+
+/* glitch-кнопка */
+.btn-glitch{
+  position:relative;
+  display:inline-block;
+  padding:16px 42px;
+  font-family:var(--font-body);
+  font-weight:600;
+  font-size:16px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--bone);
+  background:var(--black-deep);
+  border:2px solid var(--infection);
+  cursor:pointer;
+  overflow:hidden;
+  transition:color .2s ease, background .2s ease, transform .15s ease;
+}
+.btn-glitch::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:var(--infection);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .3s ease;
+  z-index:-1;
+}
+.btn-glitch:hover{
+  color:var(--black-deep);
+  transform:translateY(-2px);
+}
+.btn-glitch:hover::before{transform:scaleX(1);}
+.btn-glitch:active{
+  animation:btnGlitch .25s steps(2,end);
+}
+@keyframes btnGlitch{
+  0%{transform:translate(0,0);}
+  25%{transform:translate(-2px,1px);}
+  50%{transform:translate(2px,-1px);}
+  75%{transform:translate(-1px,-1px);}
+  100%{transform:translate(0,0);}
+}
+
+.scroll-hint{
+  margin-top:60px;
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--gray-mid);
+  letter-spacing:3px;
+  animation:bounce 2s infinite;
+}
+@keyframes bounce{
+  0%,100%{transform:translateY(0);opacity:.6;}
+  50%{transform:translateY(8px);opacity:1;}
+}
+
+/* ===========================================================
+   ОБЩИЕ СЕКЦИИ
+   =========================================================== */
+section{
+  padding:100px 0;
+  position:relative;
+}
+
+.section-title{
+  text-align:center;
+  font-size:clamp(32px,5vw,52px);
+  color:var(--bone);
+  margin-bottom:18px;
+  text-shadow:0 0 10px rgba(79,174,58,0.4);
+}
+.section-title span{color:var(--blood-bright);}
+
+.section-sub{
+  text-align:center;
+  font-family:var(--font-mono);
+  color:var(--gray-light);
+  max-width:620px;
+  margin:0 auto 60px;
+  font-size:14px;
+  letter-spacing:1px;
+}
+
+/* линия-разделитель в духе "разорванной плёнки" */
+.divider{
+  width:90px;height:3px;
+  background:repeating-linear-gradient(90deg, var(--blood-bright) 0 8px, transparent 8px 14px);
+  margin:0 auto 50px;
+}
+
+/* ===========================================================
+   "ПОЧЕМУ Я ЛЮБЛЮ L4D2"
+   =========================================================== */
+.about{
+  background:var(--gray-dark);
+  border-top:1px solid var(--infection-dk);
+  border-bottom:1px solid var(--infection-dk);
+}
+
+.about-grid{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:60px;
+  align-items:center;
+}
+
+.about-text p{
+  margin-bottom:18px;
+  color:var(--gray-light);
+  font-size:16px;
+}
+.about-text strong{color:var(--infection);}
+
+.about-quote{
+  font-family:var(--font-scream);
+  font-size:28px;
+  color:var(--blood-bright);
+  border-left:3px solid var(--blood);
+  padding-left:20px;
+  margin-top:30px;
+  line-height:1.3;
+}
+
+.about-visual{
+  position:relative;
+  border:2px solid var(--infection-dk);
+  background:
+    linear-gradient(160deg, rgba(79,174,58,0.15), rgba(140,16,16,0.15)),
+    var(--black-deep);
+  aspect-ratio:4/3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-mono);
+  color:var(--gray-mid);
+  text-align:center;
+  overflow:hidden;
+}
+.about-visual::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.25) 3px 4px);
+}
+.about-visual span{position:relative;z-index:1;font-size:13px;letter-spacing:2px;padding:0 30px;}
+
+/* ===========================================================
+   КАРТОЧКИ ПРЕИМУЩЕСТВ
+   =========================================================== */
+.advantages{background:var(--black);}
+
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:28px;
+}
+
+.card{
+  background:var(--gray-dark);
+  border:1px solid var(--gray-mid);
+  padding:34px 26px;
+  position:relative;
+  transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+  overflow:hidden;
+}
+.card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:3px;
+  background:var(--blood-bright);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .3s ease;
+}
+.card:hover{
+  transform:translateY(-8px);
+  border-color:var(--infection);
+  box-shadow:0 14px 30px rgba(0,0,0,0.5), 0 0 18px rgba(79,174,58,0.25);
+}
+.card:hover::before{transform:scaleX(1);}
+
+.card-icon{
+  font-size:34px;
+  margin-bottom:18px;
+  color:var(--infection);
+  filter:drop-shadow(0 0 6px rgba(79,174,58,0.5));
+}
+
+.card h3{
+  font-family:var(--font-body);
+  font-weight:700;
+  font-size:19px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:12px;
+  color:var(--bone);
+}
+
+.card p{
+  color:var(--gray-light);
+  font-size:14.5px;
+}
+
+/* ===========================================================
+   ГАЛЕРЕЯ
+   =========================================================== */
+.gallery{
+  background:var(--gray-dark);
+  border-top:1px solid var(--infection-dk);
+  border-bottom:1px solid var(--infection-dk);
+}
+
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:18px;
+}
+
+.gallery-item{
+  position:relative;
+  aspect-ratio:16/10;
+  overflow:hidden;
+  border:1px solid var(--gray-mid);
+  cursor:pointer;
+}
+
+.gallery-item .ph{
+  width:100%;height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-mono);
+  font-size:13px;
+  letter-spacing:2px;
+  color:var(--gray-mid);
+  text-align:center;
+  padding:10px;
+  transition:transform .5s ease, filter .5s ease;
+}
+
+/* разные оттенки плейсхолдеров для атмосферы */
+.gallery-item:nth-child(1) .ph{background:linear-gradient(135deg,#15240f,#07090a);}
+.gallery-item:nth-child(2) .ph{background:linear-gradient(135deg,#2a0d0d,#07090a);}
+.gallery-item:nth-child(3) .ph{background:linear-gradient(135deg,#0f1f17,#07090a);}
+.gallery-item:nth-child(4) .ph{background:linear-gradient(135deg,#1c1c0d,#07090a);}
+.gallery-item:nth-child(5) .ph{background:linear-gradient(135deg,#250f1a,#07090a);}
+.gallery-item:nth-child(6) .ph{background:linear-gradient(135deg,#0d1c1f,#07090a);}
+
+.gallery-item:hover .ph{
+  transform:scale(1.08);
+  filter:brightness(1.3) saturate(1.2);
+}
+
+.gallery-item .overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.85));
+  display:flex;
+  align-items:flex-end;
+  padding:14px;
+  opacity:0;
+  transition:opacity .3s ease;
+}
+.gallery-item:hover .overlay{opacity:1;}
+.overlay span{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--blood-bright);
+  letter-spacing:1px;
+}
+
+/* ===========================================================
+   ФОРМА ОБРАТНОЙ СВЯЗИ
+   =========================================================== */
+.contact{background:var(--black);}
+
+.contact-wrapper{
+  max-width:620px;
+  margin:0 auto;
+  background:var(--gray-dark);
+  border:1px solid var(--infection-dk);
+  padding:46px 40px;
+  position:relative;
+}
+.contact-wrapper::after{
+  content:'⚠ ЗОНА ЗАРАЖЕНИЯ';
+  position:absolute;
+  top:-13px;left:50%;
+  transform:translateX(-50%);
+  background:var(--black);
+  padding:0 14px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:2px;
+  color:var(--blood-bright);
+}
+
+.form-group{
+  margin-bottom:22px;
+  position:relative;
+}
+
+.form-group label{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--gray-light);
+  margin-bottom:8px;
+}
+
+.form-group input,
+.form-group textarea{
+  width:100%;
+  background:var(--black-deep);
+  border:1px solid var(--gray-mid);
+  color:var(--bone);
+  padding:13px 14px;
+  font-family:var(--font-body);
+  font-size:15px;
+  outline:none;
+  transition:border-color .25s ease, box-shadow .25s ease;
+}
+.form-group textarea{resize:vertical;min-height:110px;}
+
+.form-group input:focus,
+.form-group textarea:focus{
+  border-color:var(--infection);
+  box-shadow:0 0 0 2px rgba(79,174,58,0.2);
+}
+
+.form-error{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  color:var(--blood-bright);
+  margin-top:6px;
+  min-height:14px;
+}
+
+.form-submit{
+  width:100%;
+  margin-top:8px;
+}
+
+.form-status{
+  text-align:center;
+  margin-top:18px;
+  font-family:var(--font-mono);
+  font-size:13px;
+  color:var(--infection);
+  min-height:18px;
+}
+
+/* ===========================================================
+   FOOTER
+   =========================================================== */
+.site-footer{
+  background:var(--black-deep);
+  border-top:1px solid var(--infection-dk);
+  padding:60px 0 28px;
+}
+
+.footer-grid{
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr;
+  gap:40px;
+  margin-bottom:40px;
+}
+
+.footer-logo{
+  font-family:var(--font-scream);
+  font-size:26px;
+  color:var(--infection);
+  margin-bottom:14px;
+}
+.footer-logo span{color:var(--blood-bright);}
+
+.footer-grid p{
+  color:var(--gray-mid);
+  font-size:13.5px;
+  max-width:300px;
+}
+
+.footer-col h4{
+  font-family:var(--font-mono);
+  font-size:13px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--gray-light);
+  margin-bottom:16px;
+}
+
+.footer-col ul li{margin-bottom:10px;}
+.footer-col ul li a{
+  color:var(--gray-mid);
+  font-size:14px;
+  transition:color .2s ease, padding-left .2s ease;
+}
+.footer-col ul li a:hover{
+  color:var(--blood-bright);
+  padding-left:4px;
+}
+
+.footer-bottom{
+  text-align:center;
+  border-top:1px solid var(--gray-mid);
+  padding-top:22px;
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--gray-mid);
+  letter-spacing:1px;
+}
+
+/* ===========================================================
+   КНОПКА "НАВЕРХ"
+   =========================================================== */
+.to-top{
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  width:48px;height:48px;
+  background:var(--black-deep);
+  border:2px solid var(--infection);
+  color:var(--infection);
+  font-size:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:900;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(10px);
+  transition:all .3s ease;
+}
+.to-top.visible{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0);
+}
+.to-top:hover{
+  background:var(--infection);
+  color:var(--black-deep);
+  box-shadow:0 0 16px rgba(79,174,58,0.6);
+}
+
+/* ===========================================================
+   АДАПТИВНОСТЬ
+   =========================================================== */
+@media (max-width: 900px){
+  .about-grid{grid-template-columns:1fr;}
+  .cards-grid{grid-template-columns:repeat(2,1fr);}
+  .gallery-grid{grid-template-columns:repeat(2,1fr);}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+
+@media (max-width: 640px){
+  .nav-links{
+    position:fixed;
+    top:60px;left:0;right:0;
+    background:var(--black);
+    flex-direction:column;
+    gap:0;
+    border-bottom:1px solid var(--infection-dk);
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s ease;
+  }
+  .nav-links.open{max-height:300px;}
+  .nav-links a{
+    padding:16px 24px;
+    width:100%;
+    border-top:1px solid var(--gray-dark);
+  }
+  .burger{display:flex;}
+
+  .cards-grid{grid-template-columns:1fr;}
+  .gallery-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  section{padding:70px 0;}
+  .contact-wrapper{padding:34px 22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- шумовая текстура поверх сайта -->
+<div class="noise-overlay"></div>
+
+<!-- =========================================================
+     ШАПКА / НАВИГАЦИЯ
+========================================================= -->
+<header class="site-header">
+  <nav class="nav container">
+    <div class="logo">L4D<span>2</span></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#hero">Главная</a></li>
+      <li><a href="#Left 4 Dead 2 — это идеальный зомби-шутер. Мне понравилось, что здесь нет долгих прокачек и гринда. Вместо этого — чистый экшен, адреналин, необходимость спасать друзей, харизматичные герои и неповторимые эмоции от каждого забега">Почему люблю</a></li>
+      <li><a href="#Много экшена а также очень интересный сюжет!,скучно не будет">Плюсы игры</a></li>
+      <li><a href="#gallery">Галерея</a></li>
+      <li><a href="#contact">Связь</a></li>
+    </ul>
+    <button class="burger" id="burgerBtn" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button
+  </nav>
+</header>
+
+<!-- =========================================================
+     HERO БЛОК
+========================================================= -->
+<section class="hero" id="hero">
+  <div class="fog"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Заражение распространяется...</div>
+    <h1 class="glitch" data-text="LEFT 4 DEAD 2">LEFT 4 DEAD 2</h1>
+    <p class="tagline">Моя любимая игра. Орды зомби, четверо выживших и ни секунды покоя.</p>
+    <a href="#about" class="btn-glitch" id="startPlayBtn">Начать игру</a>
+    <div class="scroll-hint">▼ ПРОКРУТИ ВНИЗ, ЕСЛИ НЕ БОИШЬСЯ ▼</div>
+  </div>
+</section>
+
+<!-- =========================================================
+     ПОЧЕМУ Я ЛЮБЛЮ LEFT 4 DEAD 2
+========================================================= -->
+<section class="about" id="about">
+  <div class="container">
+    <h2 class="section-title">Почему я люблю <span>Left 4 Dead 2</span></h2>
+    <div class="divider"></div>
+
+    <div class="about-grid">
+      <div class="about-text">
+        <p>Я открыл для себя <strong>Left 4 Dead 2</strong> много лет назад, и с тех пор эта игра остаётся одной из моих самых любимых. Это не просто шутер про зомби — это история о выживании, дружбе и постоянном напряжении, которое не отпускает ни на секунду.</p>
+        <p>Каждое прохождение уникально благодаря <strong>Director'у</strong> — системе, которая динамически меняет количество зомби, спецов и предметов. Никогда не знаешь, что ждёт за следующим углом.</p>
+        <p>Но больше всего я ценю эту игру за <strong>командную работу</strong>. Только вместе с друзьями можно по-настоящему пережить ужас орды и почувствовать облегчение, добравшись до спасательной точки.</p>
+        <div class="about-quote">«Выживание — это не про силу. Это про команду.»</div>
+      </div>
+
+      <div class="about-visual">
+        <span> <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1V_uaocvWDRYNM-eWdYKOSJsfu1QxJSlRXl1Xg_HvRjq_6w-n_nzoWVAX&s=10"</style>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     ПРЕИМУЩЕСТВА ИГРЫ
+========================================================= -->
+<section class="advantages" id="advantages">
+  <div class="container">
+    <h2 class="section-title">Что делает игру <span>незабываемой</span></h2>
+    <p class="section-sub">Шесть причин, по которым Left 4 Dead 2 держит меня в напряжении уже столько лет</p>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">☣</div>
+        <h3>Атмосфера</h3>
+        <p>Тёмные улицы, заброшенные города юга США, туман и звуки, от которых волосы встают дыбом. Каждая локация пропитана духом апокалипсиса.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🗺</div>
+        <h3>Прохождение</h3>
+        <p>Пять разных кампаний с уникальными сюжетами и финалами. Каждая — это отдельная история выживания со своим характером.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔥</div>
+        <h3>Выживание</h3>
+        <p>Ограниченные ресурсы, постоянная нехватка патронов и аптечек заставляют принимать решения, от которых зависит жизнь всей команды.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🤝</div>
+        <h3>Командность</h3>
+        <p>Игра буквально наказывает за индивидуализм. Прикрывай напарников, лечи их и держитесь вместе — иначе орда разорвёт вас поодиночке.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🎮</div>
+        <h3>Мультиплеер</h3>
+        <p>Режим «Противостояние» позволяет сыграть за спец-заражённых и устроить выжившим настоящий кошмар. Реиграбельность зашкаливает.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">💀</div>
+        <h3>Эмоции</h3>
+        <p>От адреналинового всплеска во время паники до облегчения на финальной точке — эта игра дарит эмоции, которые помнишь годами.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     ГАЛЕРЕЯ
+========================================================= -->
+<section class="gallery" id="gallery">
+  <div class="container">
+    <h2 class="section-title">Галерея <span>Кошмаров</span></h2>
+    <p class="section-sub">Несколько кадров из мира, где безопасных мест не существует</p>
+
+    <div class="gallery-grid">
+      <div class="gallery-item"> <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiJC8GNRYaC4z1pHeKmp20GIvd0rLBu9dEOh1Vdgsvbr1bKKhfEjxLlaX7&s=10" alt="Орда Зомби!"> <div class="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRq0jMhfamKETuroob6EHnt0SbJDCc_MKtsCE05amGuzw&s=10">СКРИНШОТ<br>«Тёмный переулок»</div><div class="overlay"><span>Кампания: Мёртвый центр</span></div></div>
+      <div class="gallery-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtPEHLUl_chgd4G4tFBMQkhulyvSddW1uA6cS_ZOHnZg&s=10" alt="Оружие"> <div class="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRq0jMhfamKETuroob6EHnt0SbJDCc_MKtsCE05amGuzw&s=10">СКРИНШОТ<br>«Нашли оружие!»</div><div class="overlay"><span>Режим: Кампания</span></div></div>
+      <div class="gallery-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFLuQ7XwTR-UFbYRR5rCnBP9ypgDaR8DMLO91blA6Vfg&s=10" alt="Танк!"> <div class="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRB-wvdcZtAFIwPpnunzz6RxAPyr3ZkRRu1PX8kgtX9Mg&s=10">СКРИНШОТ<br>«Танк атакует»</div><div class="overlay"><span>Спец-заражённый: Танк</span></div></div>
+      <div class="gallery-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMIo_p4pQk8roCoUhrZ3DktosHAD-Uwjn7hFWk-Ec6H0Wre67iX7xdVPk6&s=10" alt="Команда"><div class="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRB-wvdcZtAFIwPpnunzz6RxAPyr3ZkRRu1PX8kgtX9Mg&s=10">СКРИНШОТ<br>«Команда выживших»</div><div class="overlay"><span>Персонажи: Коуч, Рошель, Ник, Эллис</span></div></div> <div 
+
+</section>
+
+<!-- =========================================================
+     ФОРМА ОБРАТНОЙ СВЯЗИ
+========================================================= -->
+<section class="contact" id="contact">
+  <div class="container">
+    <h2 class="section-title">Остался <span>в живых?</span></h2>
+    <p class="section-sub">Напиши мне — обсудим лучшие моменты игры, тактики или просто поделимся ужасом перед ордой</p>
+
+    <div class="contact-wrapper">
+      <form id="contactForm" novalidate>
+        <div class="form-group">
+          <label for="name">Имя выжившего</label>
+          <input type="text" id="name" name="name" placeholder="Как к тебе обращаться?">
+          <span class="form-error" id="nameError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email для связи</label>
+          <input type="email" id="email" name="email" placeholder="example@mail.com">
+          <span class="form-error" id="emailError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Сообщение</label>
+          <textarea id="message" name="message" placeholder="Расскажи свою историю выживания..."></textarea>
+          <span class="form-error" id="messageError"></span>
+        </div>
+
+        <button type="submit" class="btn-glitch form-submit">Отправить сигнал</button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">L4D<span>2</span></div>
+        <p>Фан-страница, посвящённая Left 4 Dead 2 — игре, которая навсегда изменила моё отношение к кооперативным шутерам.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Разделы</h4>
+        <ul>
+          <li><a href="#hero">Главная</a></li>
+          <li><a href="#about">Почему люблю</a></li>
+          <li><a href="#advantages">Плюсы игры</a></li>
+          <li><a href="#gallery">Галерея</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <ul>
+          <li><a href="mailto:survivor@l4d2-fan.com">survivor@l4d2-fan.com</a></li>
+          <li><a href="#">Steam-профиль</a></li>
+          <li><a href="#">Discord-сервер</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 Фан-сайт Left 4 Dead 2. Сделано с любовью (и каплей страха) фанатом игры.<br>
+      Left 4 Dead 2 — собственность Valve Corporation. Сайт создан в некоммерческих целях.
+    </div>
+  </div>
+</footer>
+
+<!-- кнопка "наверх" -->
+<button class="to-top" id="toTopBtn" aria-label="Наверх">↑</button>
+
+<script>
+/* ===========================================================
+   JAVASCRIPT: меню, скролл, валидация формы
+   =========================================================== */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ---- Мобильное меню (бургер) ---- */
+  const burgerBtn = document.getElementById('burgerBtn');
+  const navLinks = document.getElementById('navLinks');
+
+  burgerBtn.addEventListener('click', function () {
+    navLinks.classList.toggle('open');
+  });
+
+  // закрывать меню при клике по ссылке
+  navLinks.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      navLinks.classList.remove('open');
+    });
+  });
+
+  /* ---- Кнопка "Начать игру" — плавный скролл к разделу about ---- */
+  document.getElementById('startPlayBtn').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('about').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  /* ---- Кнопка "Наверх": показ/скрытие и скролл ---- */
+  const toTopBtn = document.getElementById('toTopBtn');
+
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 500) {
+      toTopBtn.classList.add('visible');
+    } else {
+      toTopBtn.classList.remove('visible');
+    }
+  });
+
+  toTopBtn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---- Валидация формы обратной связи ---- */
+  const form = document.getElementById('contactForm');
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const messageInput = document.getElementById('message');
+
+  const nameError = document.getElementById('nameError');
+  const emailError = document.getElementById('emailError');
+  const messageError = document.getElementById('messageError');
+  const formStatus = document.getElementById('formStatus');
+
+  function isValidEmail(value) {
+    // простая, но рабочая проверка формата email
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function clearErrors() {
+    nameError.textContent = '';
+    emailError.textContent = '';
+    messageError.textContent = '';
+    formStatus.textContent = '';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearErrors();
+
+    let isValid = true;
+
+    if (nameInput.value.trim().length < 2) {
+      nameError.textContent = 'Введите имя (минимум 2 символа).';
+      isValid = false;
+    }
+
+    if (!isValidEmail(emailInput.value.trim())) {
+      emailError.textContent = 'Введите корректный email.';
+      isValid = false;
+    }
+
+    if (messageInput.value.trim().length < 10) {
+      messageError.textContent = 'Сообщение должно содержать минимум 10 символов.';
+      isValid = false;
+    }
+
+    if (!isValid) {
+      formStatus.style.color = 'var(--blood-bright)';
+      formStatus.textContent = 'Заражение обнаружено в данных. Проверь поля выше.';
+      return;
+    }
+
+    // имитация успешной отправки (без бэкенда)
+    formStatus.style.color = 'var(--infection)';
+    formStatus.textContent = 'Сигнал отправлен. Спасательная команда уже в пути...';
+    form.reset();
+  });
+
+});
+</script>
+
+</body>
+</html>
